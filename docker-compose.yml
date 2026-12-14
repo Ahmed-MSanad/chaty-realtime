@@ -1,0 +1,63 @@
+services:
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/chatyRealtime.API/Dockerfile
+
+    container_name: chaty-api
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+
+    expose:
+      - "8080"
+
+    depends_on:
+      - db
+
+    networks:
+      - chaty-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/chaty-realtime/Dockerfile
+
+    container_name: chaty-frontend
+
+    ports:
+      - "4200:80"
+
+    depends_on:
+      - api
+
+    networks:
+      - chaty-network
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+
+    container_name: chaty-database
+
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+
+    ports:
+      - "1433:1433"
+
+    volumes:
+      - chaty-sql-data:/var/opt/mssql
+
+    networks:
+      - chaty-network
+
+volumes:
+  chaty-sql-data:
+
+networks:
+  chaty-network:
+    driver: bridge

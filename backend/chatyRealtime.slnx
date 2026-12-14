@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="chatyRealtime.API/chatyRealtime.API.csproj" />
+  <Project Path="chatyRealtime.Application/chatyRealtime.Application.csproj" />
+  <Project Path="chatyRealtime.Domain/chatyRealtime.Domain.csproj" />
+  <Project Path="chatyRealtime.Infrastructure/chatyRealtime.Infrastructure.csproj" />
+</Solution>
