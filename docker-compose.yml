@@ -4,15 +4,16 @@ services:
     build:
       context: .
       dockerfile: backend/chatyRealtime.API/Dockerfile
+    
+    ports:
+    - "8080:8080"
 
     container_name: chaty-api
 
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: 8080
-
-    expose:
-      - "8080"
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=ChatyDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
 
     depends_on:
       - db
@@ -47,7 +48,7 @@ services:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
 
     ports:
-      - "1433:1433"
+      - "1435:1433"
 
     volumes:
       - chaty-sql-data:/var/opt/mssql
