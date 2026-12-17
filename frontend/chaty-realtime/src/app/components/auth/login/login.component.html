@@ -1,0 +1,69 @@
+<div
+    class="w-full max-w-5xl md:min-h-[680px] flex flex-col md:flex-row bg-white/95 backdrop-blur rounded-3xl shadow-2xl shadow-black/40 ring-1 ring-white/20 overflow-hidden">
+
+    <!-- Decorative panel (CSS only, no images) -->
+    <aside
+        class="relative hidden md:flex md:w-1/2 flex-col items-center justify-center overflow-hidden p-10 text-center text-white bg-[linear-gradient(145deg,#312e81,#4338ca_55%,#6d28d9)]">
+        <div
+            class="absolute -top-24 -left-20 h-72 w-72 rounded-full bg-cyan-400/30 blur-3xl motion-safe:animate-pulse">
+        </div>
+        <div
+            class="absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-fuchsia-500/30 blur-3xl motion-safe:animate-pulse">
+        </div>
+
+        <div class="relative flex h-56 w-56 items-center justify-center rounded-full border border-white/10">
+            <div class="flex h-40 w-40 items-center justify-center rounded-full border border-white/20">
+                <div
+                    class="flex h-24 w-24 rotate-6 items-center justify-center rounded-3xl border border-white/30 bg-white/10 shadow-xl backdrop-blur-md">
+                    <mat-icon class="!h-12 !w-12 !text-[48px]">waving_hand</mat-icon>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="relative mt-10 text-3xl font-bold leading-snug">Good to see you again</h2>
+        <p class="relative mt-3 max-w-xs text-indigo-100">Sign in to continue where you left off.</p>
+    </aside>
+
+    <section section class="w-full md:w-1/2 flex flex-col justify-center px-6 py-10 sm:px-12">
+        <div class="text-center mb-8">
+            <span
+                class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-950">
+                <mat-icon class="!w-9 !h-9 !text-[36px]">lock_open</mat-icon>
+            </span>
+            <h1 class="mt-4 text-3xl font-bold text-slate-900">Login</h1>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="login()" class="flex flex-col gap-2">
+            <mat-form-field class="w-full" appearance="outline">
+                <mat-label>Email</mat-label>
+                <mat-icon matPrefix class="mr-2 text-slate-400">mail</mat-icon>
+                <input matInput type="email" autocomplete="email" formControlName="email" />
+                @if (loginForm.controls['email'].hasError('required')) {
+                <mat-error class="!text-red-700">Email is required</mat-error>
+                }
+            </mat-form-field>
+
+            <mat-form-field class="w-full" appearance="outline">
+                <mat-label>Password</mat-label>
+                <mat-icon matPrefix class="mr-2 text-slate-400">lock</mat-icon>
+                <input matInput autocomplete="current-password" [type]="hide() ? 'text' : 'password'"
+                    formControlName="password" />
+                <button mat-icon-button matSuffix type="button" aria-label="Toggle password visibility" class="px-2 cursor-pointer"
+                    (click)="togglePassword($event)">
+                    <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+                @if (loginForm.controls['password'].hasError('required')) {
+                <mat-error class="!text-red-700">Password is required</mat-error>
+                }
+            </mat-form-field>
+
+            <app-button class="block w-full mt-2" [isDisabled]="loginForm.invalid"
+                [isLoading]="_authService.isLoading()" (action)="login()" [text]="'Login'" />
+        </form>
+
+        <p class="mt-6 text-center text-slate-500">
+            Don't have an account?
+            <a routerLink="/auth/register" class="font-semibold text-indigo-600 hover:underline">Create one</a>
+        </p>
+    </section>
+</div>

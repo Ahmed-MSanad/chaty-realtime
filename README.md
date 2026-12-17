@@ -11,6 +11,7 @@ The project follows a clean, layered architecture and uses Docker to provide a c
 - C# / .NET 10
 - Entity Framework Core 10
 - ASP.NET Core Identity
+- JWT Authentication
 - SQL Server 2022
 - SignalR
 
@@ -45,7 +46,7 @@ frontend/
 - **Application:** Application use cases and business workflows.
 - **Infrastructure:** Database access, Entity Framework Core, Identity, and external integrations.
 - **API:** HTTP endpoints and application entry point.
-- **Frontend:** Angular user interface.
+- **Frontend:** Angular user interface and client-side application logic.
 
 ## Database Design
 
@@ -62,6 +63,7 @@ The initial messaging implementation focuses on direct messaging between users. 
 ## Features
 
 ### Implemented
+
 - Initial backend solution and layered project structure.
 - Angular frontend project setup.
 - Dockerfiles for backend and frontend.
@@ -71,9 +73,15 @@ The initial messaging implementation focuses on direct messaging between users. 
 - Initial database migration.
 - Entity configuration organization using `ApplyConfigurationsFromAssembly`.
 - Database connectivity health-check endpoint.
+- User registration endpoint.
+- User login endpoint.
+- JWT-based authentication.
+- Angular integration with backend authentication endpoints.
+- Registration and login flows tested locally through the browser.
 
 ### Planned
-- User registration and authentication.
+
+- Protected endpoints and authorization.
 - User profiles and profile images.
 - Direct messaging between users.
 - Real-time communication using SignalR.
@@ -105,13 +113,14 @@ cd chaty-realtime
 
 Create a `.env` file in the repository root using `.env.example` as a template.
 
-Set a strong SQL Server SA password:
+Configure the required environment variables:
 
 ```env
 MSSQL_SA_PASSWORD=Your_Strong_Password_Here
+JWT_SECRET=Your_Strong_JWT_Secret_Here
 ```
 
-Never commit `.env` or expose database credentials.
+Never commit `.env` or expose database credentials or JWT signing secrets.
 
 ### Run with Docker Compose
 
@@ -146,6 +155,16 @@ The API connects to SQL Server internally through the Docker Compose service nam
 ```text
 db,1433
 ```
+
+### Run the Backend Locally
+
+When running the API directly from your machine instead of Docker, configure the database connection string to use:
+
+```text
+Server=localhost,1435;Database=ChatyDb;...
+```
+
+Use .NET User Secrets for local development secrets rather than committing credentials to `appsettings.json`.
 
 ### Stop the Services
 
