@@ -1,0 +1,11 @@
+<button 
+    (click)="clickHandler()" type="button" [disabled]="isDisabled() || isLoading()"
+    class="w-full mb-5 bg-blue-900 text-white rounded-md p-2 disabled:opacity-40 flex justify-center items-center">
+    @if(!isLoading()){
+        {{text()}}
+    }
+    @else{
+        Processing...
+        <div class="w-6 h-6 bg-transparent rounded-full border-2 border-l-0 border-white animate-spin mx-2"></div>
+    }
+</button>

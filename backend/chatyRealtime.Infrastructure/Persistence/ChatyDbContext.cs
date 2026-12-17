@@ -1,10 +1,11 @@
 using chatyRealtime.Domain.Entities;
+using chatyRealtime.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace chatyRealtime.Infrastructure.Persistence;
 
-public class ChatyDbContext : IdentityDbContext
+public class ChatyDbContext : IdentityDbContext<AppUser>
 {
     public ChatyDbContext(DbContextOptions<ChatyDbContext> dbContextOptions) : base(dbContextOptions)
     {

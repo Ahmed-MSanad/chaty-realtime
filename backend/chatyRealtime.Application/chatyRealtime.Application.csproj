@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\chatyRealtime.Domain\chatyRealtime.Domain.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <PropertyGroup>
