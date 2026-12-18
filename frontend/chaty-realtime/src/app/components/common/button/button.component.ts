@@ -1,7 +1,8 @@
+import { NgClass } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 
 @Component({
-  imports: [],
+  imports: [NgClass],
   selector: 'app-button',
   styles: ``,
   templateUrl: './button.component.html',

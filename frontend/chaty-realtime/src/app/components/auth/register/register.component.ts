@@ -9,6 +9,7 @@ import { AuthService } from '../../../services/auth.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { HttpErrorResponse } from '@angular/common/http';
 import { IApiResponse } from '../../../interfaces/iapi-response.interface';
+import { finalize } from 'rxjs';
 
 @Component({
   imports: [MatFormFieldModule, MatInputModule, FormsModule, MatIconModule, RouterLink, ButtonComponent, ReactiveFormsModule],
@@ -17,62 +18,78 @@ import { IApiResponse } from '../../../interfaces/iapi-response.interface';
   templateUrl: './register.component.html',
 })
 export class RegisterComponent {
-  profilePicture : WritableSignal<string> = signal('https://randomuser.me/api/portraits/lego/5.jpg');
+  readonly profilePicture : WritableSignal<string> = signal('https://randomuser.me/api/portraits/lego/5.jpg');
+  private hide: WritableSignal<boolean> = signal(false);
 
-  authService = inject(AuthService);
-  snackBar = inject(MatSnackBar);
-  router = inject(Router);
-  formBuilder = inject(FormBuilder)
+  private readonly authService = inject(AuthService);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly router = inject(Router);
+  private readonly formBuilder = inject(FormBuilder)
+
+  private readonly maxImageSize = 5 * 1024 * 1024;
 
   registerForm : FormGroup = this.formBuilder.group({
     email : [null, [Validators.required, Validators.email]],
-    fullName : [null, Validators.required],
+    fullName : [null, [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
     userName : [null, Validators.required],
-    password : [null, [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[#@$!%*?&])[A-Za-z\d#@$!%*?&]{8,}$/)]],
-    profileImage : [null, Validators.required]
+    password : [null, [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$/)]],
+    profileImage : [null]
   });
 
   register(){
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      return;
+    }
     this.authService.isLoading.set(true);
     const formData = new FormData();
     const v = this.registerForm.value;
-    if (v.email) formData.append('Email', v.email);
-    if (v.fullName) formData.append('FullName', v.fullName);
-    if (v.userName) formData.append('UserName', v.userName);
-    if (v.password) formData.append('Password', v.password);
+    formData.append('Email', v.email);
+    formData.append('FullName', v.fullName);
+    formData.append('UserName', v.userName);
+    formData.append('Password', v.password);
     if (v.profileImage) formData.append('ProfileImage', v.profileImage);
-    this.authService.register(formData).subscribe({
-      next: () => {
-        this.snackBar.open("User registered successfully!", "Close", {duration: 500})
-        this.authService.isLoading.set(false);
+    this.authService.register(formData).pipe(
+      finalize(() => this.authService.isLoading.set(false))
+    ).subscribe({
+      next: (response: IApiResponse<string>) => {
+        if(!response._isSucceeded){
+          this.snackBar.open(response._error || 'Registration failed.', 'Close', { duration: 3000 });
+          return;
+        }
+        this.snackBar.open("User registered successfully!", "Close", {duration: 2000});
+        this.router.navigate(['/auth/login']);
       },
       error: (error: HttpErrorResponse) => {
-        let err = error.error as IApiResponse<string>;
-        this.snackBar.open(err._error, 'Close');
-        this.authService.isLoading.set(false);
+        const msg = error.error?._error ?? error.error?.title ?? error.error?.message ?? 'Registration failed. Please try again.';
+        this.snackBar.open(msg, 'Close', {duration: 3000});
       },
-      complete: () => {
-        this.router.navigate(['/auth/login']);
-        this.authService.isLoading.set(false);
-      }
     });
   }
 
-  hide = signal(false);
-  togglePassword(event: MouseEvent){
+  togglePassword(){
     this.hide.set(!this.hide());
   }
 
   onFileSelected(event: any){
     const input = event.target as HTMLInputElement;
-    const file: File | undefined = input.files?.[0];
-    if (file) {
+    const file = input.files?.[0];
+    if(!file) {
+      return;
+    }
+    else if(file.size > this.maxImageSize){
+      this.registerForm.patchValue({profileImage: null});
+      input.value = '';
+      this.snackBar.open('Image size must not exceed 5 MB.', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
+      return;
+    }
+    else {
       this.registerForm.patchValue({ profileImage: file });
       const fileReader = new FileReader();
-      fileReader.readAsDataURL(file);
       fileReader.onload = (e) => {
-        this.profilePicture.set(e.target!.result as string);
+        this.profilePicture.set(fileReader.result as string);
       };
+      fileReader.readAsDataURL(file);
     }
   }
 }

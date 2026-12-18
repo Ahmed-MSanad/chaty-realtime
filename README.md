@@ -2,7 +2,7 @@
 
 A real-time chat application built with **ASP.NET Core 10 Web API, Angular 22, SignalR, and SQL Server**.
 
-The project follows a clean, layered architecture and uses Docker to provide a consistent development environment.
+The project follows a clean, layered architecture and uses Docker Compose to provide a consistent development environment.
 
 ## Tech Stack
 
@@ -19,10 +19,12 @@ The project follows a clean, layered architecture and uses Docker to provide a c
 - Angular 22
 - TypeScript
 - SCSS
+- Angular Reactive Forms
 
 ### Development & DevOps
 - Docker
 - Docker Compose
+- Nginx
 - Git & GitHub
 
 ## Architecture
@@ -64,25 +66,44 @@ The initial messaging implementation focuses on direct messaging between users. 
 
 ### Implemented
 
+#### Project Setup & Infrastructure
 - Initial backend solution and layered project structure.
 - Angular frontend project setup.
 - Dockerfiles for backend and frontend.
 - Docker Compose development environment.
 - SQL Server container setup with persistent storage.
+- Persistent Docker volume for uploaded profile images.
+- Nginx configuration for serving Angular and proxying API and SignalR requests.
+
+#### Database
 - ASP.NET Core Identity DbContext.
 - Initial database migration.
 - Entity configuration organization using `ApplyConfigurationsFromAssembly`.
 - Database connectivity health-check endpoint.
-- User registration endpoint.
-- User login endpoint.
-- JWT-based authentication.
-- Angular integration with backend authentication endpoints.
-- Registration and login flows tested locally through the browser.
+
+#### Authentication & User Management
+- User registration using ASP.NET Core Identity.
+- User login using email and password.
+- JWT access token generation and validation.
+- Password validation with minimum length and complexity requirements.
+- Optional profile image upload during registration.
+- Server-side profile image size validation (maximum 5 MB).
+- Profile image storage under `wwwroot/uploads`.
+- User profile endpoint protected by JWT authentication.
+- Automatic JWT attachment to authenticated Angular HTTP requests.
+- Angular authentication and route guards.
+- Profile information retrieval after successful login.
+- Session cleanup when profile retrieval fails.
+- Registration and login flows tested through the browser.
+
+#### Docker & Persistence
+- Containerized backend, frontend, and SQL Server.
+- Persistent SQL Server data using Docker volumes.
+- Persistent uploaded images using Docker volumes.
+- Verified data and image persistence after container recreation.
 
 ### Planned
 
-- Protected endpoints and authorization.
-- User profiles and profile images.
 - Direct messaging between users.
 - Real-time communication using SignalR.
 - Typing indicators.
@@ -147,7 +168,8 @@ docker compose logs -f
 | Service | Address |
 |---|---|
 | Angular Frontend | http://localhost:4200 |
-| Backend API | http://localhost:8080 |
+| Backend API (Docker) | http://localhost:8080 |
+| Backend API (Local Development) | http://localhost:5267 |
 | SQL Server (host) | localhost,1435 |
 
 The API connects to SQL Server internally through the Docker Compose service name:
@@ -180,13 +202,13 @@ Restart existing containers:
 docker compose start
 ```
 
-Remove containers and networks while preserving database data:
+Remove containers and networks while preserving database and uploaded image data:
 
 ```bash
 docker compose down
 ```
 
-> **Warning:** Running `docker compose down -v` removes the database volume and its stored data.
+> **Warning:** Running `docker compose down -v` removes the Docker volumes, including the database and uploaded profile images.
 
 ## Database Migrations
 
