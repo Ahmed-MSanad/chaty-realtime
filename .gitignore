@@ -5,6 +5,8 @@
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+backend/chatyRealtime.API/wwwroot/uploads/*
+!backend/chatyRealtime.API/wwwroot/uploads/.gitkeep
 *.user
 *.userosscache
 *.sln.docstates

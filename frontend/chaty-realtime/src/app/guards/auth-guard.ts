@@ -4,8 +4,7 @@ import { inject } from '@angular/core';
 
 export const authGuard: CanActivateFn = (route, state) => {
   if(inject(AuthService).isLoggedIn()){
-    inject(Router).navigate(['/home']);
-    return false;
+    return inject(Router).createUrlTree(['/home']);
   }
   return true;
 };

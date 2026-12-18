@@ -1,5 +1,5 @@
 <button 
-    (click)="clickHandler()" type="button" [disabled]="isDisabled() || isLoading()"
+    (click)="clickHandler()" type="button" [disabled]="isDisabled() || isLoading()" [ngClass]="{'cursor-pointer': !isDisabled() && !isLoading()}"
     class="w-full mb-5 bg-blue-900 text-white rounded-md p-2 disabled:opacity-40 flex justify-center items-center">
     @if(!isLoading()){
         {{text()}}

@@ -1,2 +1,12 @@
 /* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
+
+
+.error-snackbar .mdc-snackbar__surface {
+    background-color: #b91c1c !important;
+}
+
+.error-snackbar .mdc-snackbar__label,
+.error-snackbar .mat-mdc-snack-bar-action {
+    color: #fff !important;
+}

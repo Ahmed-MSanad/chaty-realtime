@@ -19,22 +19,36 @@ public class AuthService(UserManager<AppUser> userManager,
         if(user is not null)
             return Response<string>.Failure("User already exit. Try use another Email!");
 
-        if(registerRequest.ProfileImage is null)
-            return Response<string>.Failure("Profile Image is required!");
-
-        string pictureName = await fileUploadService.UploadAsync(registerRequest.ProfileImage);
-
         user = new AppUser
         {
             Email = registerRequest.Email,
             FullName = registerRequest.FullName,
             UserName = registerRequest.UserName,
-            ProfileImage = $"{httpContextAccessor.HttpContext.Request.Scheme}://{httpContextAccessor.HttpContext.Request.Host}/uploads/{pictureName}",
         };
-        
+
         var result = await userManager.CreateAsync(user, registerRequest.Password);
         if(!result.Succeeded)
-            return Response<string>.Failure(result.Errors.Select(e => e.Description).FirstOrDefault());
+            return Response<string>.Failure(string.Join(" | ", result.Errors.Select(e => e.Description)));
+
+        if (registerRequest.ProfileImage is null)
+            return Response<string>.Success("", "User created successfully!");
+
+        try
+        {
+            string pictureName = await fileUploadService.UploadAsync(registerRequest.ProfileImage);
+            user.ProfileImage = $"{httpContextAccessor.HttpContext!.Request.Scheme}://{httpContextAccessor.HttpContext.Request.Host}/uploads/{pictureName}";
+            var updateResult = await userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+            {
+                await userManager.DeleteAsync(user);
+                return Response<string>.Failure(string.Join(" | ", updateResult.Errors.Select(e => e.Description)));
+            }
+        }
+        catch
+        {
+            await userManager.DeleteAsync(user);
+            return Response<string>.Failure("Registration failed because the profile image upload failed.");
+        }
 
         return Response<string>.Success("", "User Created Successfully 😃🌟!");
     }
@@ -42,7 +56,7 @@ public class AuthService(UserManager<AppUser> userManager,
     public async Task<Response<string>> LoginAsync(LoginRequest loginRequest)
     {
         if(loginRequest is null)
-            Response<string>.Failure("Invalid login request!");
+            return Response<string>.Failure("Invalid login request!");
         
         var user = await userManager.FindByEmailAsync(loginRequest!.Email);
         if(user is null)
@@ -59,15 +73,19 @@ public class AuthService(UserManager<AppUser> userManager,
 
     public async Task<Response<UserProfile>> GetProfileAsync()
     {
-        var currentlyLoggedInUserId = Guid.Parse(httpContextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("Can't get user id"));
-        var currentlyLoggedInUser = await userManager.FindByIdAsync(currentlyLoggedInUserId.ToString());
+        var currentlyLoggedInUserId = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(currentlyLoggedInUserId))
+            return Response<UserProfile>.Failure("User ID not found!");
+        
+        var currentlyLoggedInUser = await userManager.FindByIdAsync(currentlyLoggedInUserId);
         if (currentlyLoggedInUser is null)
             return Response<UserProfile>.Failure("User not found!");
+        
         UserProfile userProfile = new UserProfile
         {
             Email = currentlyLoggedInUser.Email!,
             FullName = currentlyLoggedInUser.FullName!,
-            ProfileImage = currentlyLoggedInUser.ProfileImage!,
+            ProfileImage = currentlyLoggedInUser.ProfileImage,
             UserName = currentlyLoggedInUser.UserName!
         };
         return Response<UserProfile>.Success(userProfile, "User profile fetched successfully!");

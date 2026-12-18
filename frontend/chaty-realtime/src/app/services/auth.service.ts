@@ -4,11 +4,13 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { IApiResponse } from '../interfaces/iapi-response.interface';
 import { IUser } from '../interfaces/iuser.interface';
+import { environment } from '../../environments/environment.development';
 
 @Service()
 export class AuthService {
-    private baseUrl = "http://localhost:5267/api/auth";
-    private token = "token";
+    private baseUrl = `${environment.apiUrl}/auth`;
+    private readonly tokenKey = 'token';
+    private readonly userKey = 'User';
     isLoading = signal(false);
     private httpClient = inject(HttpClient)
     private router = inject(Router);
@@ -23,30 +25,20 @@ export class AuthService {
         .pipe(
             tap((r) => {
                 if(r._isSucceeded){
-                    localStorage.setItem(this.token, r._data)
+                    localStorage.setItem(this.tokenKey, r._data)
                 }
                 return r;
             })
         )
     }
 
-    logout() : void{
-        localStorage.removeItem(this.token);
-        localStorage.removeItem('User');
-        this.router.navigate(['/login']);
-    }
-
     profile() : Observable<IApiResponse<IUser>>{
         return this.httpClient
-        .get<IApiResponse<IUser>>(`${this.baseUrl}/profile`, {
-            headers: {
-                "Authorization": `Bearer ${this.getAccessToken}`
-            }
-        })
+        .get<IApiResponse<IUser>>(`${this.baseUrl}/profile`)
         .pipe(
             tap((r) => {
                 if(r._isSucceeded){
-                    localStorage.setItem('User', JSON.stringify(r._data))
+                    localStorage.setItem(this.userKey, JSON.stringify(r._data))
                 }
                 return r;
             })
@@ -54,14 +46,24 @@ export class AuthService {
     }
 
     get getAccessToken() : string | null{
-        return localStorage.getItem(this.token) || '';
+        return localStorage.getItem(this.tokenKey) || '';
     }
 
     get currentUserDetails() : IUser | null{
-        return JSON.parse(localStorage.getItem('User') || "{}");
+        return JSON.parse(localStorage.getItem(this.userKey) || "{}");
     }
 
     isLoggedIn(): boolean{
-        return !!localStorage.getItem(this.token);
+        return !!this.getAccessToken;
+    }
+
+    clearSession(): void {
+        localStorage.removeItem(this.tokenKey);
+        localStorage.removeItem(this.userKey);
+    }
+
+    logout() : void{
+        this.clearSession();
+        this.router.navigate(['/auth/login']);
     }
 }

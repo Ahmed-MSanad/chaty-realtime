@@ -36,11 +36,7 @@
                 <input #pic hidden type="file" accept="image/*" (change)="onFileSelected($event)"
                     (cancel)="registerForm.controls['profileImage'].markAsTouched()" />
             </div>
-            @if (registerForm.controls['profileImage'].touched && registerForm.controls['profileImage'].invalid) {
-            <p class="mt-2 text-sm text-red-600">Profile image is required</p>
-            } @else if (!registerForm.controls['profileImage'].value) {
-            <p class="mt-2 text-sm text-slate-500">Add a profile image (required)</p>
-            }
+            <p class="mt-2 text-sm text-slate-500">Add a profile image (optional, maximum 5 MB)</p>
             <h1 class="mt-3 text-3xl font-bold text-slate-900">Register</h1>
         </div>
 
@@ -80,7 +76,7 @@
                 <input matInput autocomplete="new-password" [type]="hide() ? 'text' : 'password'"
                     formControlName="password" />
                 <button mat-icon-button matSuffix type="button" aria-label="Toggle password visibility" class="px-2"
-                    (click)="togglePassword($event)">
+                    (click)="togglePassword()">
                     <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
                 </button>
                 @if (registerForm.controls['password'].hasError('required')) {
@@ -88,7 +84,7 @@
                 } @else if (registerForm.controls['password'].hasError('minlength')) {
                     <mat-error class="!text-red-700">At least 8 characters</mat-error>
                 } @else if (registerForm.controls['password'].hasError('pattern')) {
-                    <mat-error class="!text-red-700">Use upper, lower, number and special as #!@$%</mat-error>
+                    <mat-error class="!text-red-700">Use at least 8 characters, uppercase, lowercase, number and special character.</mat-error>
                 }
             </mat-form-field>
 
