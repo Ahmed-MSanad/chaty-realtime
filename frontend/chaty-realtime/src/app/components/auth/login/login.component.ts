@@ -65,13 +65,13 @@ export class LoginComponent {
       finalize(() => this._authService.isLoading.set(false))
     ).subscribe({
       next: () => {
-        this.matSnackBar.open("Logged in successfully", "Close", {duration: 2000});
-        this.router.navigate(['/home']);
+        this.matSnackBar.open("Logged in successfully", "Close", {duration: 2000, panelClass: ['success-snackbar']});
+        this.router.navigate(['/home/chat']);
       },
       error: (error : HttpErrorResponse | Error) => {
         this._authService.clearSession();
         const msg = error instanceof HttpErrorResponse ? error.error?._error ?? error.error?.title ?? error.error?.message ?? 'Login failed. Please try again.' : error.message;
-        this.matSnackBar.open(msg, 'Close', { duration: 3000 });
+        this.matSnackBar.open(msg, 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
       }
     });
   }

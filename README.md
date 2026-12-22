@@ -2,7 +2,9 @@
 
 A real-time chat application built with **ASP.NET Core 10 Web API, Angular 22, SignalR, and SQL Server**.
 
-The project follows a clean, layered architecture and uses Docker Compose to provide a consistent development environment.
+The application provides real-time direct messaging, user search, typing indicators, message notifications, and a responsive interface with light and dark themes.
+
+The backend follows a clean, layered architecture, while Docker Compose provides a consistent containerized environment.
 
 ## Tech Stack
 
@@ -52,7 +54,7 @@ frontend/
 
 ## Database Design
 
-The initial database design includes:
+The database design includes:
 
 - ASP.NET Core Identity with a customized `AppUser`.
 - Messages entity containing sender, receiver, content, timestamp, and read status.
@@ -60,26 +62,11 @@ The initial database design includes:
 - Fluent API entity configurations using `IEntityTypeConfiguration<T>`.
 - Database relationships, constraints, and indexes.
 
-The initial messaging implementation focuses on direct messaging between users. Group chat may be introduced in a future iteration.
+The current messaging implementation focuses on direct messaging between users.
 
 ## Features
 
 ### Implemented
-
-#### Project Setup & Infrastructure
-- Initial backend solution and layered project structure.
-- Angular frontend project setup.
-- Dockerfiles for backend and frontend.
-- Docker Compose development environment.
-- SQL Server container setup with persistent storage.
-- Persistent Docker volume for uploaded profile images.
-- Nginx configuration for serving Angular and proxying API and SignalR requests.
-
-#### Database
-- ASP.NET Core Identity DbContext.
-- Initial database migration.
-- Entity configuration organization using `ApplyConfigurationsFromAssembly`.
-- Database connectivity health-check endpoint.
 
 #### Authentication & User Management
 - User registration using ASP.NET Core Identity.
@@ -94,7 +81,37 @@ The initial messaging implementation focuses on direct messaging between users. 
 - Angular authentication and route guards.
 - Profile information retrieval after successful login.
 - Session cleanup when profile retrieval fails.
-- Registration and login flows tested through the browser.
+
+#### Real-Time Messaging
+- Direct one-to-one messaging between users.
+- Real-time message delivery using SignalR.
+- Real-time typing indicators.
+- Online/offline user presence.
+- New message notifications with sound.
+- Message history loading.
+- Cursor-based pagination for loading older messages.
+- Message read-status handling.
+
+#### User Experience & Interface
+- User search functionality.
+- Light and dark theme support with a theme toggle.
+- Responsive interface for desktop and mobile devices.
+- Angular-based client-side application.
+
+#### Project Setup & Infrastructure
+- Backend solution with a layered project structure.
+- Angular frontend project setup.
+- Dockerfiles for backend and frontend.
+- Docker Compose environment.
+- SQL Server container setup with persistent storage.
+- Persistent Docker volume for uploaded profile images.
+- Nginx configuration for serving Angular and reverse proxying API and SignalR requests.
+
+#### Database
+- ASP.NET Core Identity DbContext.
+- Entity Framework Core migrations.
+- Entity configuration organization using `ApplyConfigurationsFromAssembly`.
+- Database connectivity health-check endpoint.
 
 #### Docker & Persistence
 - Containerized backend, frontend, and SQL Server.
@@ -103,15 +120,8 @@ The initial messaging implementation focuses on direct messaging between users. 
 - Verified data and image persistence after container recreation.
 
 ### Planned
-
-- Direct messaging between users.
-- Real-time communication using SignalR.
-- Typing indicators.
-- Online/offline user presence.
-- Message history with cursor-based pagination.
-- Message read receipts.
-- Responsive chat interface.
 - Group chat support.
+
 
 ## Getting Started
 
@@ -163,14 +173,17 @@ View application logs:
 docker compose logs -f
 ```
 
-### Access the Services
+### Access the Application
 
 | Service | Address |
 |---|---|
 | Angular Frontend | http://localhost:4200 |
-| Backend API (Docker) | http://localhost:8080 |
+| Backend API (through Nginx) | http://localhost:4200/api |
+| SignalR Hub | http://localhost:4200/hub/chat |
 | Backend API (Local Development) | http://localhost:5267 |
 | SQL Server (host) | localhost,1435 |
+
+The frontend communicates with the backend through Nginx. Nginx forwards API and SignalR requests to the API container over the internal Docker network.
 
 The API connects to SQL Server internally through the Docker Compose service name:
 

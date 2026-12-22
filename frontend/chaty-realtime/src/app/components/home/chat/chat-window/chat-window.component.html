@@ -1,0 +1,43 @@
+@if(!!this._chatService.currentOpenedChatUser()?.id){
+<div
+    class="flex h-full w-full flex-col overflow-hidden bg-indigo-50 shadow-xl shadow-indigo-100 md:rounded-3xl dark:bg-slate-950 dark:shadow-none">
+    <div
+        class="chat-header flex w-full items-center gap-3 border-b border-indigo-100 bg-white p-4 pl-16 md:pl-4 dark:border-slate-800 dark:bg-slate-900">
+        <div class="relative shrink-0">
+            <img [src]="_chatService.currentOpenedChatUser().profileImage ?? this._authService.defaultUserImage"
+                class="h-11 w-11 rounded-full object-cover ring-2 ring-indigo-100 dark:ring-slate-700"
+                [alt]="_chatService.currentOpenedChatUser().fullName">
+            <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white dark:border-slate-900"
+                [ngClass]="_chatService.currentOpenedChatUser().isOnline ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'"></span>
+        </div>
+        <div class="min-w-0">
+            <span class="block truncate font-bold text-slate-800 dark:text-slate-100">
+                {{ _chatService.currentOpenedChatUser()?.fullName | titlecase }}
+            </span>
+            <span class="text-sm font-medium text-indigo-500 dark:text-indigo-300">{{ _chatService.status() }}</span>
+        </div>
+    </div>
+
+    <app-chat-box class="block min-h-0 flex-1" />
+
+    @if(!!this._chatService.currentOpenedChatUser().id){
+    <div
+        class="flex w-full items-center gap-3 border-t border-indigo-100 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <input type="text" [(ngModel)]="messageContent" (input)="this._chatService.onUserType()"
+            (keydown.enter)="sendMessage()"
+            class="w-full min-w-0 rounded-full border border-indigo-100 bg-indigo-50/70 px-6 py-2.5 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-indigo-500"
+            placeholder="Type message....">
+        <button type="button" aria-label="Send message" (click)="sendMessage()"
+            class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-sky-600 text-white transition hover:brightness-110 active:scale-95">
+            <mat-icon>send</mat-icon>
+        </button>
+    </div>
+    }
+</div>
+} @else {
+<div class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+    <img src="typing.svg" alt="" class="w-full max-w-sm dark:opacity-80 dark:brightness-90">
+    <p class="text-lg font-semibold text-slate-700 dark:text-slate-200">Pick a conversation</p>
+    <p class="text-sm text-slate-500 dark:text-slate-400">Choose someone from the list to start chatting.</p>
+</div>
+}

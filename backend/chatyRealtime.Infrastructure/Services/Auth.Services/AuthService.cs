@@ -86,7 +86,8 @@ public class AuthService(UserManager<AppUser> userManager,
             Email = currentlyLoggedInUser.Email!,
             FullName = currentlyLoggedInUser.FullName!,
             ProfileImage = currentlyLoggedInUser.ProfileImage,
-            UserName = currentlyLoggedInUser.UserName!
+            UserName = currentlyLoggedInUser.UserName!,
+            Id = currentlyLoggedInUser.Id
         };
         return Response<UserProfile>.Success(userProfile, "User profile fetched successfully!");
     }
