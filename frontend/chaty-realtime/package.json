@@ -18,6 +18,7 @@
     "@angular/material": "^22.3.4",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@microsoft/signalr": "^10.0.11",
     "@tailwindcss/postcss": "^4.3.5",
     "postcss": "^8.5.35",
     "rxjs": "~7.8.0",

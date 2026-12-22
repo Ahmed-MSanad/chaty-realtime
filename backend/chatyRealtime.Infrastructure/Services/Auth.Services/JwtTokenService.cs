@@ -27,7 +27,7 @@ public class JwtTokenService(IConfiguration configuration) : IJwtTokenService
             audience: configuration["Jwt:Audience"],
             signingCredentials: signingCredentials,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(configuration.GetValue<int>("Jwt:ExpirationInMinutes"))
+            expires: DateTime.UtcNow.AddDays(configuration.GetValue<int>("Jwt:ExpirationInDays"))
         );
 
         return new JwtSecurityTokenHandler().WriteToken(token);

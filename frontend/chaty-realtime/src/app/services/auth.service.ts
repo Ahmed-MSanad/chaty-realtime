@@ -14,6 +14,7 @@ export class AuthService {
     isLoading = signal(false);
     private httpClient = inject(HttpClient)
     private router = inject(Router);
+    readonly defaultUserImage = "default-user-image.jpg"
 
     register(data: FormData) : Observable<IApiResponse<string>>{
         return this.httpClient.post<IApiResponse<string>>(`${this.baseUrl}/register`, data);

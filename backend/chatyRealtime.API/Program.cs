@@ -4,6 +4,7 @@ using chatyRealtime.Application.Interfaces.Upload.Interfaces;
 using chatyRealtime.Infrastructure.Identity;
 using chatyRealtime.Infrastructure.Persistence;
 using chatyRealtime.Infrastructure.Services.Auth.Services;
+using chatyRealtime.Infrastructure.Services.Chat.Services;
 using chatyRealtime.Infrastructure.Services.Upload.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -40,6 +41,19 @@ builder.Services.AddAuthentication(options =>
         ValidateLifetime = true,
         ClockSkew = TimeSpan.FromMinutes(1)
     };
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+            if(!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hub"))
+            {
+                context.Token = accessToken;
+            }
+            return Task.CompletedTask;
+        }
+    };
 });
 
 builder.Services.AddAuthorization();
@@ -68,6 +82,8 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddSignalR();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -88,5 +104,7 @@ app.UseAuthorization();
 app.UseStaticFiles();
 
 app.MapControllers();
+
+app.MapHub<ChatHubService>("/hub/chat");
 
 app.Run();

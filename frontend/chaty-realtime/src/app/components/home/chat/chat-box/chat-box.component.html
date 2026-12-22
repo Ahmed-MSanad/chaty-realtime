@@ -1,0 +1,59 @@
+<div class="chat-box flex h-full flex-col overflow-y-auto border-[20px] border-transparent py-2 !bg-indigo-50 bg-[radial-gradient(#c7d2fe_1px,transparent_1px)] bg-[size:22px_22px] dark:!bg-slate-950 dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)]"
+    #chatBox>
+    <div>
+        @if(_chatService.currentOpenedChatUser()){
+        @if (_chatService.currentOpenedChatMessages().length > 5) {
+        <div class="sticky top-0 z-10 flex w-full justify-center py-1">
+            @if(this._chatService.isThereMoreMessages()){
+                <button type="button" (click)="loadMoreMessages()" [disabled]="!this._chatService.isThereMoreMessages()"
+                    class="cursor-pointer rounded-full border border-indigo-100 bg-white px-5 py-2 text-xs font-medium text-indigo-600 shadow hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-default disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-slate-700">
+                    @if (_chatService.isLoadingChatMessages()) {
+                    <div class="flex items-center gap-2">
+                        <mat-spinner diameter="20" strokeWidth="3"></mat-spinner> Loading
+                    </div>
+                    } @else {
+                    Load More!
+                    }
+                </button>
+            }
+        </div>
+        }
+        @for (item of _chatService.currentOpenedChatMessages(); track $index) {
+        @if (item.senderId !== this._authService.currentUserDetails?.id) {
+        <div class="mb-3 flex items-end gap-2">
+            <img [src]="_chatService.currentOpenedChatUser()?.profileImage ?? _authService.defaultUserImage"
+                [alt]="_chatService.currentOpenedChatUser()?.fullName"
+                class="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-emerald-300 dark:ring-emerald-700" />
+            <div
+                class="chat-message max-w-[75%] rounded-2xl rounded-bl-sm bg-white px-4 py-3 shadow-sm dark:bg-slate-800">
+                <span class="block break-words text-sm text-slate-800 dark:text-slate-100">{{ item.content }}</span>
+                <span class="mt-1 block text-right text-[10px] text-slate-400">{{ item.createdAt | date:'short'
+                    }}</span>
+            </div>
+        </div>
+        } @else {
+        <div class="mb-3 flex items-end justify-end gap-2">
+            <div
+                class="chat-message max-w-[75%] rounded-2xl rounded-br-sm bg-gradient-to-r from-teal-600 to-sky-600 px-4 py-3 text-white shadow-sm">
+                <span class="block break-words text-sm">{{ item.content }}</span>
+                <span class="mt-1 block text-right text-[10px] text-indigo-100">{{ item.createdAt | date:'short'
+                    }}</span>
+            </div>
+            <img [src]="_authService.currentUserDetails?.profileImage ?? _authService.defaultUserImage"
+                [alt]="_authService.currentUserDetails?.fullName"
+                class="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-violet-300 dark:ring-violet-700" />
+        </div>
+        }
+        } @empty {
+        <div class="flex flex-col items-center justify-center gap-2 py-24">
+            @if (_chatService.isLoadingChatMessages()) {
+            <mat-spinner diameter="40" strokeWidth="3"></mat-spinner>
+            } @else {
+            <mat-icon class="!h-14 !w-14 !text-[56px] text-indigo-300 dark:text-indigo-500">forum</mat-icon>
+            <h6 class="text-center text-slate-500 dark:text-slate-400">No message yet</h6>
+            }
+        </div>
+        }
+        }
+    </div>
+</div>
