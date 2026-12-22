@@ -4,7 +4,7 @@ A real-time chat application built with **ASP.NET Core 10 Web API, Angular 22, S
 
 The application provides real-time direct messaging, user search, typing indicators, message notifications, and a responsive interface with persistent light and dark themes.
 
-The backend follows a clean, layered architecture, while Docker Compose provides a consistent containerized development environment.
+The backend follows a clean, layered architecture, while Docker Compose provides a consistent containerized environment.
 
 ## Tech Stack
 
@@ -22,6 +22,8 @@ The backend follows a clean, layered architecture, while Docker Compose provides
 - TypeScript
 - SCSS
 - Angular Reactive Forms
+- Angular Service Worker
+- Progressive Web App (PWA)
 
 ### Development & DevOps
 - Docker
@@ -99,7 +101,8 @@ The current messaging implementation focuses on direct messaging between users.
 - Light and dark theme support.
 - Persistent theme preference across page refreshes using local storage.
 - Responsive interface for desktop and mobile devices.
-- Angular-based client-side application.
+- Progressive Web App (PWA) support using Angular Service Worker.
+- App installation support on compatible devices.
 
 #### Project Setup & Infrastructure
 - Backend solution with a layered project structure.
@@ -247,7 +250,7 @@ When running EF Core commands from the host machine, configure the connection st
 
 ## Deployment
 
-The planned hosting target is **MonsterASP.NET**. The application will be deployed using its supported .NET hosting and database services.
+The application is planned to be deployed on **MonsterASP.NET**, using its ASP.NET Core hosting and SQL Server database services.
 
 ## License
 
