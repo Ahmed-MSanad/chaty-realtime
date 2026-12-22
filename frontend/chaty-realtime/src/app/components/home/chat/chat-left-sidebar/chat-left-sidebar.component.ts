@@ -1,4 +1,4 @@
-import { Component, computed, effect, EventEmitter, inject, OnInit, output, signal, WritableSignal } from '@angular/core';
+import { Component, effect, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { IUser } from '../../../../interfaces/iuser.interface';
 import { AuthService } from '../../../../services/auth.service';
 import { NgClass, TitleCasePipe } from '@angular/common';
@@ -32,6 +32,7 @@ export class ChatLeftSidebarComponent implements OnInit{
   }
 
   logout(){
+    this._chatService.currentOpenedChatUser.set({} as IUser);
     this._authService.logout();
     this._chatService.stopConnection();
   }
@@ -57,6 +58,6 @@ export class ChatLeftSidebarComponent implements OnInit{
   toggleMode(){
     this._chatService.isDayMode.update((old) => !old);
     localStorage.setItem("isDayMode", `${this._chatService.isDayMode()}`);
-    window.document.documentElement.classList.toggle("dark");
+    window.document.documentElement.classList.toggle("dark", !this._chatService.isDayMode());
   }
 }

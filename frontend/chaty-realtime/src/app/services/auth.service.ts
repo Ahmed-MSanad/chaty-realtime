@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { IApiResponse } from '../interfaces/iapi-response.interface';
 import { IUser } from '../interfaces/iuser.interface';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 
 @Service()
 export class AuthService {
