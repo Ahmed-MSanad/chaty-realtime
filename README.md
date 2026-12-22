@@ -2,9 +2,9 @@
 
 A real-time chat application built with **ASP.NET Core 10 Web API, Angular 22, SignalR, and SQL Server**.
 
-The application provides real-time direct messaging, user search, typing indicators, message notifications, and a responsive interface with light and dark themes.
+The application provides real-time direct messaging, user search, typing indicators, message notifications, and a responsive interface with persistent light and dark themes.
 
-The backend follows a clean, layered architecture, while Docker Compose provides a consistent containerized environment.
+The backend follows a clean, layered architecture, while Docker Compose provides a consistent containerized development environment.
 
 ## Tech Stack
 
@@ -86,7 +86,9 @@ The current messaging implementation focuses on direct messaging between users.
 - Direct one-to-one messaging between users.
 - Real-time message delivery using SignalR.
 - Real-time typing indicators.
-- Online/offline user presence.
+- Online/offline user presence tracking.
+- Multiple concurrent SignalR connections per user, supporting multiple tabs and browsers.
+- Accurate online/offline status handling when users connect or disconnect from individual sessions.
 - New message notifications with sound.
 - Message history loading.
 - Cursor-based pagination for loading older messages.
@@ -94,7 +96,8 @@ The current messaging implementation focuses on direct messaging between users.
 
 #### User Experience & Interface
 - User search functionality.
-- Light and dark theme support with a theme toggle.
+- Light and dark theme support.
+- Persistent theme preference across page refreshes using local storage.
 - Responsive interface for desktop and mobile devices.
 - Angular-based client-side application.
 
@@ -121,7 +124,10 @@ The current messaging implementation focuses on direct messaging between users.
 
 ### Planned
 - Group chat support.
-
+- Unit tests.
+- Integration tests.
+- Global exception handling and structured logging.
+- GitHub Actions CI pipeline.
 
 ## Getting Started
 
@@ -241,7 +247,7 @@ When running EF Core commands from the host machine, configure the connection st
 
 ## Deployment
 
-The planned hosting target is **MonsterASP.NET**, subject to deployment compatibility and hosting requirements.
+The planned hosting target is **MonsterASP.NET**. The application will be deployed using its supported .NET hosting and database services.
 
 ## License
 

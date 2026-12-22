@@ -1,7 +1,6 @@
-import { HubConnectionBuilder } from './../../../node_modules/@microsoft/signalr';
-import { HubConnection, HubConnectionState } from './../../../node_modules/@microsoft/signalr';
+import { HubConnection, HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
 import { inject, Service, signal, WritableSignal } from '@angular/core';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 import { IUser } from '../interfaces/iuser.interface';
 import { AuthService } from './auth.service';
 import { IMessage } from '../interfaces/imessage.interface';
@@ -18,7 +17,7 @@ export class ChatService {
     isLoadingChatMessages : WritableSignal<boolean> = signal(true);
     isThereMoreMessages: WritableSignal<boolean> = signal(true);
     toggleSideBar: WritableSignal<boolean> = signal(true);
-    isDayMode: WritableSignal<boolean> = signal(true);
+    isDayMode: WritableSignal<boolean> = signal(localStorage.getItem('isDayMode') !== 'false');
     cursorId: number | null = null;
     cursorCreatedAt: string | null = null;
     
@@ -26,23 +25,28 @@ export class ChatService {
     private readonly _snackBar = inject(MatSnackBar);
 
     constructor() {
-        localStorage.setItem("isDayMode", "true");
-        window.document.documentElement.classList.remove("dark");
-        this.isDayMode.set(true);
+        document.documentElement.classList.toggle('dark', !this.isDayMode());
     }
 
-    startConnection(){
+    async startConnection(){
         if(this.hubConnection?.state == HubConnectionState.Connected) return;
 
-        if(this.hubConnection){
-            this.hubConnection.off("");
+        if (!this.hubConnection){
+            this.hubConnection = new HubConnectionBuilder().withUrl(this.hubUrl, {
+                accessTokenFactory: () => this._authService.getAccessToken ?? ""
+            }).withAutomaticReconnect().build();
+
+            this.registerHubHandlers();
         }
 
-        this.hubConnection = new HubConnectionBuilder().withUrl(this.hubUrl, {
-            accessTokenFactory: () => this._authService.getAccessToken ?? ""
-        }).withAutomaticReconnect().build();
+        if (this.hubConnection.state === HubConnectionState.Disconnected) {
+            await this.hubConnection.start().then(() => console.log("Connection started.")).catch(() => console.log("Connection Failed."));
+            console.log("SignalR connection started.");
+        }
+    }
 
-        this.hubConnection.start().then(() => console.log("Connection started.")).catch(() => console.log("Connection Failed."));
+    private registerHubHandlers(): void {
+        if(!this.hubConnection) return
 
         this.hubConnection.on("UsersList", (users: IUser[]) => {
             this.usersList.set(users.filter(u => u.id !== this._authService.currentUserDetails?.id));
@@ -95,6 +99,7 @@ export class ChatService {
             }
         });
     }
+
     stopConnection(){
         if(this.hubConnection?.state == HubConnectionState.Connected){
             this.hubConnection.stop().catch((error) => console.log(error));

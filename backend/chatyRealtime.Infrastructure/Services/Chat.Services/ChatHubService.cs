@@ -13,33 +13,45 @@ namespace chatyRealtime.Infrastructure.Services.Chat.Services;
 [Authorize]
 public class ChatHubService(UserManager<AppUser> userManager, ChatyDbContext chatyDbContext) : Hub
 {
-    private static readonly ConcurrentDictionary<string, OnlineUserDto> OnlineUsers = new();
+    private static readonly object PresenceLock = new();
+    private static readonly Dictionary<string, HashSet<string>> OnlineUsers = new();
 
     public override async Task OnConnectedAsync()
     {
-        var currentUserId = Context.UserIdentifier!;
+        var currentUserId = Context.UserIdentifier;
+        if (string.IsNullOrEmpty(currentUserId))
+        {
+            Context.Abort();
+            return;
+        }
+
         var currentUser = await userManager.FindByIdAsync(currentUserId);
-        var connectionId = Context.ConnectionId;
-        if (OnlineUsers.ContainsKey(currentUserId))
+        if (currentUser is null)
         {
-            OnlineUsers[currentUserId].ConnectionId = connectionId;
+            Context.Abort();
+            return;
         }
-        else
+
+        bool isFirstConnection;
+        lock (PresenceLock)
         {
-            var onlineUserDto = new OnlineUserDto
+            if(!OnlineUsers.TryGetValue(currentUserId, out var connections))
             {
-                FullName = currentUser.FullName,
-                ConnectionId = connectionId,
-                Id = currentUser.Id,
-                UserName = currentUser.UserName,
-                ProfileImage = currentUser.ProfileImage,
-                UnreadCount = 0,
-                Email = currentUser.Email
-            };
-            OnlineUsers.TryAdd(onlineUserDto.Id, onlineUserDto);
-            await Clients.AllExcept(connectionId).SendAsync("NewUserNotification", currentUser);
+                connections = [];
+                OnlineUsers[currentUserId] = connections;
+            }
+            isFirstConnection = connections.Count == 0;
+            connections.Add(Context.ConnectionId);
         }
+
+        if (isFirstConnection)
+        {
+            await Clients.AllExcept(Context.ConnectionId).SendAsync("NewUserNotification", currentUser);
+        }
+
         await Clients.All.SendAsync("UsersList", await GetOnlineUsersAsync());
+
+        await base.OnConnectedAsync();
     }
     private async Task<IEnumerable<OnlineUserDto>> GetOnlineUsersAsync()
     {
@@ -50,7 +62,6 @@ public class ChatHubService(UserManager<AppUser> userManager, ChatyDbContext cha
             FullName = u.FullName,
             UserName = u.UserName,
             ProfileImage = u.ProfileImage,
-            Email = u.Email,
             IsOnline = OnlineUsers.Keys.Contains(u.Id),
             UnreadCount = chatyDbContext.Messages.Count(m => m.SenderId == u.Id && m.ReceiverId == currentUserId && !m.IsRead),
         }).OrderByDescending(u => u.IsOnline).ToListAsync();
@@ -58,14 +69,27 @@ public class ChatHubService(UserManager<AppUser> userManager, ChatyDbContext cha
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         var currentUserId = Context.UserIdentifier;
-        OnlineUsers.TryRemove(currentUserId!, out _);
-        await Clients.All.SendAsync("UsersList", await GetOnlineUsersAsync());
+        if (!string.IsNullOrEmpty(currentUserId))
+        {
+            lock (PresenceLock)
+            {
+                if(OnlineUsers.TryGetValue(currentUserId, out var connections))
+                {
+                    connections.Remove(Context.ConnectionId);
+                    if(connections.Count == 0)
+                    {
+                        OnlineUsers.Remove(currentUserId);
+                    }
+                }
+            }
+            await Clients.All.SendAsync("UsersList", await GetOnlineUsersAsync());
+        }
+        await base.OnDisconnectedAsync(exception);
     }
     public async Task OnUserType(string receiverId)
     {
         var currentUserId = Context.UserIdentifier;
-        var connectionId = OnlineUsers.Values.FirstOrDefault(u => u.Id == receiverId)?.ConnectionId;
-        if(connectionId is not null)
+        if (!string.IsNullOrEmpty(receiverId))
         {
             await Clients.User(receiverId).SendAsync("NotifyUserTyping", currentUserId);
         }
@@ -105,12 +129,13 @@ public class ChatHubService(UserManager<AppUser> userManager, ChatyDbContext cha
         .ThenByDescending(m => m.Id)
         .Take(pageSize + 1)
         .OrderBy(m => m.CreatedAt)
+        .ThenBy(m => m.Id)
         .Select(m => new MessageDto
         {
             Id = m.Id,
             Content = m.Content,
             CreatedAt = m.CreatedAt,
-            IsRead = m.SenderId == otherUserId && m.ReceiverId == currentUserId ? true : m.IsRead,
+            IsRead = m.IsRead,
             ReceiverId = m.ReceiverId,
             SenderId = m.SenderId
         })
@@ -135,6 +160,14 @@ public class ChatHubService(UserManager<AppUser> userManager, ChatyDbContext cha
             );
         }
 
+        foreach(MessageDto message in messages)
+        {
+            if (message.SenderId == otherUserId && message.ReceiverId == currentUserId)
+            {
+                message.IsRead = true;
+            }
+        }
+
         MessagePageDto messagePageDto = new()
         {
             Messages = messages,
@@ -143,6 +176,6 @@ public class ChatHubService(UserManager<AppUser> userManager, ChatyDbContext cha
             NextCursorId = oldestMessage?.Id
         };
         
-        await Clients.User(currentUserId).SendAsync("ReceiveMessages", messagePageDto);
+        await Clients.Caller.SendAsync("ReceiveMessages", messagePageDto);
     }
 }
