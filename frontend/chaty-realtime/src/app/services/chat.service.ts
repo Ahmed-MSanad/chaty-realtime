@@ -115,18 +115,23 @@ export class ChatService {
     }
 
     sendMessage(message: string){
-        this.currentOpenedChatMessages.update(messages => [
-            ...messages,
-            {
-                id: 0,
-                content: message,
-                createdAt: new Date().toString(),
-                isRead: false,
-                senderId: this._authService.currentUserDetails?.id!,
-                receiverId: this.currentOpenedChatUser()?.id!
-            }
-        ]);
-        this.hubConnection?.invoke("SendMessage", {receiverId: this.currentOpenedChatUser()?.id!, content: message}).catch((error) => console.log(error));
+        this.hubConnection?.invoke("SendMessage", {receiverId: this.currentOpenedChatUser()?.id!, content: message})
+        .then(() => {
+            this.currentOpenedChatMessages.update(messages => [
+                ...messages,
+                {
+                    id: 0,
+                    content: message,
+                    createdAt: new Date().toString(),
+                    isRead: false,
+                    senderId: this._authService.currentUserDetails?.id!,
+                    receiverId: this.currentOpenedChatUser()?.id!
+                }
+            ]);
+        })
+        .catch((error: Error) =>{
+            this._snackBar.open(error.message, "close", { duration: 3000, panelClass: ['error-snackbar'] })
+        });
     }
 
     loadCurrentOpenedChatMessages(){
