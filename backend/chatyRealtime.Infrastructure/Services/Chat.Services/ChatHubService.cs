@@ -16,6 +16,25 @@ public class ChatHubService(UserManager<AppUser> userManager, ChatyDbContext cha
     private static readonly object PresenceLock = new();
     private static readonly Dictionary<string, HashSet<string>> OnlineUsers = new();
 
+    private static readonly ConcurrentDictionary<string, Queue<DateTime>> MessageAttempts = new();
+    private const int MessageLimit = 8;
+    private static readonly TimeSpan MessageWindow = TimeSpan.FromSeconds(60);
+    private static bool CanSendMessage(string userId)
+    {
+        var attempts = MessageAttempts.GetOrAdd(userId, _ => new Queue<DateTime>());
+        lock (attempts)
+        {
+            var now = DateTime.UtcNow;
+            while (attempts.Count > 0 && now - attempts.Peek() >= MessageWindow)
+            {
+                attempts.Dequeue();
+            }
+            if (attempts.Count >= MessageLimit) return false;
+            attempts.Enqueue(now);
+            return true;
+        }
+    }
+
     public override async Task OnConnectedAsync()
     {
         var currentUserId = Context.UserIdentifier;
@@ -96,13 +115,19 @@ public class ChatHubService(UserManager<AppUser> userManager, ChatyDbContext cha
     }
     public async Task SendMessage(MessageDto messageDto)
     {
-        if(string.IsNullOrEmpty(messageDto.ReceiverId)){return;}
+        var currentUserId = Context.UserIdentifier;
+        if (string.IsNullOrEmpty(currentUserId)) throw new HubException("Unauthorized.");
+
+        if (!CanSendMessage(currentUserId)) throw new HubException("Too many messages. Please wait before sending again.");
+
+        if (string.IsNullOrWhiteSpace(messageDto.Content) || string.IsNullOrWhiteSpace(messageDto.ReceiverId)) throw new HubException("Message content and receiver are required.");
+
         Message message = new Message
         {
             Content = messageDto.Content,
-            SenderId = Context.UserIdentifier,
+            SenderId = currentUserId,
             ReceiverId = messageDto.ReceiverId,
-            CreatedAt = DateTime.UtcNow,
+            CreatedAt = DateTime.Now,
             IsRead = false,
         };
         await chatyDbContext.Messages.AddAsync(message);

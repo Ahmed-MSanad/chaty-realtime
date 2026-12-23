@@ -83,6 +83,8 @@ The current messaging implementation focuses on direct messaging between users.
 - Angular authentication and route guards.
 - Profile information retrieval after successful login.
 - Session cleanup when profile retrieval fails.
+- Rate limiting for user registration (5 requests per 10 minutes per IP).
+- Rate limiting for user login (5 requests per 5 minutes per IP).
 
 #### Real-Time Messaging
 - Direct one-to-one messaging between users.
@@ -95,6 +97,7 @@ The current messaging implementation focuses on direct messaging between users.
 - Message history loading.
 - Cursor-based pagination for loading older messages.
 - Message read-status handling.
+- Rate limiting for message sending (8 messages per minute per authenticated user).
 
 #### User Experience & Interface
 - User search functionality.
@@ -103,6 +106,12 @@ The current messaging implementation focuses on direct messaging between users.
 - Responsive interface for desktop and mobile devices.
 - Progressive Web App (PWA) support using Angular Service Worker.
 - App installation support on compatible devices.
+
+#### Security & Rate Limiting
+- Rate limiting for registration and login endpoints to reduce automated requests and brute-force attempts.
+- Registration limited to 5 requests per 10 minutes per IP address.
+- Login limited to 5 requests per 5 minutes per IP address.
+- SignalR message sending limited to 8 messages per minute per authenticated user.
 
 #### Project Setup & Infrastructure
 - Backend solution with a layered project structure.
