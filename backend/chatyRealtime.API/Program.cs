@@ -73,14 +73,17 @@ builder.Services.AddIdentityCore<AppUser>(options =>
     options.Password.RequireNonAlphanumeric = true;
 }).AddEntityFrameworkStores<ChatyDbContext>().AddDefaultTokenProviders();
 
-builder.Services.AddCors(options =>
+if (builder.Environment.IsDevelopment())
 {
-    options.AddDefaultPolicy(policy =>
+    builder.Services.AddCors(options =>
     {
-        policy.WithOrigins("http://localhost:4200", "https://localhost:4200")
-        .AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+        options.AddDefaultPolicy(policy =>
+        {
+            policy.WithOrigins("http://localhost:4200", "https://localhost:4200")
+            .AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+        });
     });
-});
+}
 
 builder.Services.AddSignalR();
 
@@ -95,16 +98,23 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseCors();
+if (app.Environment.IsDevelopment())
+{
+    app.UseCors();
+}
 
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+app.UseDefaultFiles();
 
 app.UseStaticFiles();
 
 app.MapControllers();
 
 app.MapHub<ChatHubService>("/hub/chat");
+
+app.MapFallbackToFile("index.html");
 
 app.Run();

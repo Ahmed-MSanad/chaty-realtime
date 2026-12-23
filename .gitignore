@@ -55,6 +55,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+/backend/chatyRealtime.API/wwwroot/*
 
 # ==========================================
 # 3. Build Outputs (Frontend & General)
