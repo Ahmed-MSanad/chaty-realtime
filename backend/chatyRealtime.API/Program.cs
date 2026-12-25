@@ -1,7 +1,10 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using chatyRealtime.API.Factories;
 using chatyRealtime.Application.Interfaces;
 using chatyRealtime.Application.Interfaces.Upload.Interfaces;
+using chatyRealtime.Application.Middlewares;
+using chatyRealtime.Domain.Shared;
 using chatyRealtime.Infrastructure.Identity;
 using chatyRealtime.Infrastructure.Persistence;
 using chatyRealtime.Infrastructure.Services.Auth.Services;
@@ -9,6 +12,7 @@ using chatyRealtime.Infrastructure.Services.Chat.Services;
 using chatyRealtime.Infrastructure.Services.Upload.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -65,12 +69,14 @@ builder.Services.AddRateLimiter(options => {
     options.OnRejected = async (context, cancellationToken) =>
     {
         context.HttpContext.Response.ContentType = "application/json";
-
+        var response = new ErrorDetails
+        {
+            StatusCode = StatusCodes.Status429TooManyRequests,
+            Code = "TOO_MANY_REQUESTS",
+            ErrorMessage = "Too many requests. Please try again later."
+        };
         await context.HttpContext.Response.WriteAsJsonAsync(
-            new
-            {
-                message = "Too many requests. Please try again later."
-            },
+            response,
             cancellationToken
         );
     };
@@ -130,6 +136,10 @@ if (builder.Environment.IsDevelopment())
 }
 
 builder.Services.AddSignalR();
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = ApiResponseFactory.CustomValidationErrorResponse;
+});
 
 var app = builder.Build();
 
@@ -139,6 +149,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseMiddleware<GlobalErrorHandlingMiddleware>();
 
 app.UseHttpsRedirection();
 
@@ -162,6 +173,20 @@ app.UseStaticFiles();
 app.MapControllers();
 
 app.MapHub<ChatHubService>("/hub/chat");
+
+app.MapFallback("/api/{*path}", async context =>
+{
+    var response = new ErrorDetails
+    {
+        StatusCode = StatusCodes.Status404NotFound,
+        Code = "ENDPOINT_NOT_FOUND",
+        ErrorMessage = $"The endpoint {context.Request.Path} was not found."
+    };
+
+    context.Response.StatusCode = StatusCodes.Status404NotFound;
+
+    await context.Response.WriteAsJsonAsync(response);
+});
 
 app.MapFallbackToFile("index.html");
 

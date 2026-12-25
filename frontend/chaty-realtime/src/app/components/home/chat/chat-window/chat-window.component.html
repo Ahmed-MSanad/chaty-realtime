@@ -1,30 +1,37 @@
 @if(!!this._chatService.currentOpenedChatUser()?.id){
 <div
-    class="flex h-full w-full flex-col overflow-hidden bg-indigo-50 shadow-xl shadow-indigo-100 md:rounded-3xl dark:bg-slate-950 dark:shadow-none">
+    class="flex h-full w-full flex-col overflow-hidden bg-teal-50 shadow-xl shadow-teal-100 md:rounded-3xl dark:bg-slate-950 dark:shadow-none">
     <div
-        class="chat-header flex w-full items-center gap-3 border-b border-indigo-100 bg-white p-4 pl-16 md:pl-4 dark:border-slate-800 dark:bg-slate-900">
-        <div class="relative shrink-0">
-            <img [src]="_chatService.currentOpenedChatUser().profileImage ?? this._authService.defaultUserImage"
-                class="h-11 w-11 rounded-full object-cover ring-2 ring-indigo-100 dark:ring-slate-700"
-                [alt]="_chatService.currentOpenedChatUser().fullName">
-            <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white dark:border-slate-900"
-                [ngClass]="_chatService.currentOpenedChatUser().isOnline ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'"></span>
+        class="chat-header flex w-full items-center justify-between border-b border-teal-100 bg-white p-4 pl-16 md:pl-4 dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex gap-3">
+            <div class="relative shrink-0">
+                <img [src]="_chatService.currentOpenedChatUser()?.profileImage ?? this._authService.defaultUserImage"
+                    class="h-11 w-11 rounded-full object-cover ring-2 ring-teal-100 dark:ring-slate-700"
+                    [alt]="_chatService.currentOpenedChatUser()?.fullName">
+                <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white dark:border-slate-900"
+                    [ngClass]="_chatService.currentOpenedChatUser()?.isOnline ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'"></span>
+            </div>
+            <div class="min-w-0">
+                <span class="block truncate font-bold text-slate-800 dark:text-slate-100">
+                    {{ _chatService.currentOpenedChatUser()?.fullName | titlecase }}
+                </span>
+                <span class="text-sm font-medium text-teal-500 dark:text-teal-300">{{ _chatService.status() }}</span>
+            </div>
         </div>
-        <div class="min-w-0">
-            <span class="block truncate font-bold text-slate-800 dark:text-slate-100">
-                {{ _chatService.currentOpenedChatUser()?.fullName | titlecase }}
-            </span>
-            <span class="text-sm font-medium text-indigo-500 dark:text-indigo-300">{{ _chatService.status() }}</span>
+        <div>
+            <button (click)="returnBack()" class="cursor-pointer bg-teal-500 rounded-full p-2 text-white dark:text-black flex items-center justify-center">
+                <mat-icon>arrow_back</mat-icon>
+            </button>
         </div>
     </div>
 
     <app-chat-box class="block min-h-0 flex-1" />
 
     <div
-        class="flex w-full items-center gap-3 border-t border-indigo-100 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        class="flex w-full items-center gap-3 border-t border-teal-100 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <input type="text" [(ngModel)]="messageContent" (input)="this._chatService.onUserType()"
             (keydown.enter)="sendMessage()"
-            class="w-full min-w-0 rounded-full border border-indigo-100 bg-indigo-50/70 px-6 py-2.5 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-indigo-500"
+            class="w-full min-w-0 rounded-full border border-teal-100 bg-teal-50/70 px-6 py-2.5 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-teal-500"
             placeholder="Type message....">
         <button type="button" aria-label="Send message" (click)="sendMessage()"
             class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-sky-600 text-white transition hover:brightness-110 active:scale-95">

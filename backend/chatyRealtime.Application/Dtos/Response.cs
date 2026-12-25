@@ -14,5 +14,6 @@ public class Response<T>
         _isSucceeded = isSucceeded;
     }
     public static Response<T> Success(T data, string? message) => new(message, null, data, true);
-    public static Response<T> Failure(string? error) => new(null, error, default!, false);
+    // public static Response<T> Failure(string? error) => new(null, error, default!, false);
+    public static Response<T> Failure(string? code, string? message) => new(message, code, default!, false);
 }

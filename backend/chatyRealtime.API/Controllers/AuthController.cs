@@ -6,17 +6,13 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace chatyRealtime.API.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class AuthController(IAuthService authService) : ControllerBase
+    public class AuthController(IAuthService authService) : ApiController
     {
         [HttpPost("register")]
         [EnableRateLimiting("RegisterPolicy")]
         public async Task<IActionResult> Register([FromForm] RegisterRequest registerRequest)
         {
             var result = await authService.RegisterAsync(registerRequest);
-            if (!result._isSucceeded)
-                return BadRequest(result);
             return Ok(result);
         }
         [HttpPost("login")]
@@ -24,8 +20,6 @@ namespace chatyRealtime.API.Controllers
         public async Task<IActionResult> Login([FromForm] LoginRequest loginRequest)
         {
             var result = await authService.LoginAsync(loginRequest);
-            if(!result._isSucceeded)
-                return Unauthorized(result);
             return Ok(result);
         }
         [Authorize]
@@ -33,8 +27,6 @@ namespace chatyRealtime.API.Controllers
         public async Task<IActionResult> Profile()
         {
             var result = await authService.GetProfileAsync();
-            if(!result._isSucceeded)
-                return NotFound(result);
             return Ok(result);
         }
     }

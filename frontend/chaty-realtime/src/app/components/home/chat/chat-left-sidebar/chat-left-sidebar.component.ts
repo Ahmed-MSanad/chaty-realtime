@@ -32,13 +32,13 @@ export class ChatLeftSidebarComponent implements OnInit{
   }
 
   logout(){
-    this._chatService.currentOpenedChatUser.set({} as IUser);
+    this._chatService.currentOpenedChatUserId.set("");
     this._authService.logout();
     this._chatService.stopConnection();
   }
 
-  openChatWindow(user : IUser){
-    this._chatService.currentOpenedChatUser.set(user);
+  openChatWindow(userId : string){
+    this._chatService.currentOpenedChatUserId.set(userId);
     this._chatService.cursorId = null;
     this._chatService.cursorCreatedAt = null;
     this._chatService.currentOpenedChatMessages.set([]);

@@ -10,6 +10,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { HttpErrorResponse } from '@angular/common/http';
 import { IApiResponse } from '../../../interfaces/iapi-response.interface';
 import { finalize } from 'rxjs';
+import { IApiError } from '../../../interfaces/iapi-error.interface';
 
 @Component({
   imports: [MatFormFieldModule, MatInputModule, FormsModule, MatIconModule, RouterLink, ButtonComponent, ReactiveFormsModule],
@@ -53,17 +54,16 @@ export class RegisterComponent {
       finalize(() => this.authService.isLoading.set(false))
     ).subscribe({
       next: (response: IApiResponse<string>) => {
-        if(!response._isSucceeded){
-          this.snackBar.open(response._error || 'Registration failed.', 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
+        if (!response._isSucceeded) {
+          this.snackBar.open(response._error || 'Registration failed.','Close',{ duration: 3000, panelClass: ['error-snackbar'] });
           return;
         }
-        this.snackBar.open("User registered successfully!", "Close", {duration: 2000, panelClass: ['success-snackbar']});
+        this.snackBar.open('User registered successfully!','Close',{ duration: 2000, panelClass: ['success-snackbar'] });
         this.router.navigate(['/auth/login']);
       },
-      error: (error: HttpErrorResponse) => {
-        const msg = error.error?._error ?? error.error?.title ?? error.error?.message ?? 'Registration failed. Please try again.';
-        this.snackBar.open(msg, 'Close', {duration: 3000, panelClass: ['error-snackbar']});
-      },
+      error: () => {
+        // Error message is handled by the interceptor.
+      }
     });
   }
 

@@ -1,4 +1,3 @@
-import { IMessage } from './../../../../interfaces/imessage.interface';
 import { Component, inject } from '@angular/core';
 import { ChatService } from '../../../../services/chat.service';
 import { NgClass, TitleCasePipe } from '@angular/common';
@@ -24,5 +23,9 @@ export class ChatWindowComponent {
     if(!this.messageContent) return;
     this._chatService.sendMessage(this.messageContent);
     this.messageContent = "";
+  }
+
+  returnBack(){
+    this._chatService.currentOpenedChatUserId.set("");
   }
 }

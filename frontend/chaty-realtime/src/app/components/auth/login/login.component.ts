@@ -10,6 +10,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { HttpErrorResponse } from '@angular/common/http';
 import { IApiResponse } from '../../../interfaces/iapi-response.interface';
 import { finalize, switchMap, throwError } from 'rxjs';
+import { IApiError } from '../../../interfaces/iapi-error.interface';
 
 @Component({
   imports: [MatFormFieldModule, MatInputModule, FormsModule, MatIconModule, RouterLink, ButtonComponent, ReactiveFormsModule],
@@ -34,44 +35,52 @@ export class LoginComponent {
     this.hide.set(!this.hide());
   }
   
-  login(){
+  login() {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
     }
+
     this._authService.isLoading.set(true);
+
     const formData = new FormData();
     const v = this.loginForm.value;
-    if (v.email) formData.append('Email', v.email);
-    if (v.password) formData.append('Password', v.password);
-    
+
+    formData.append('Email', v.email);
+    formData.append('Password', v.password);
+
     this._authService.login(formData).pipe(
       switchMap((loginResponse: IApiResponse<string>) => {
-          if (!loginResponse._isSucceeded || !loginResponse._data) {
-            return throwError(() => new Error(loginResponse._error || 'Login failed.'));
-          }
 
-          return this._authService.profile().pipe(
-            switchMap((profileResponse) => {
-                if (!profileResponse._isSucceeded){
-                  this._authService.clearSession();
-                  return throwError(() => new Error(profileResponse._error || 'Failed to load profile.'));
-                }
-                
-                return [profileResponse];
-            })
+        if (!loginResponse._isSucceeded || !loginResponse._data) {
+          return throwError(() =>
+            new Error(loginResponse._error || 'Login failed.')
           );
+        }
+
+        return this._authService.profile().pipe(
+          switchMap((profileResponse) => {
+
+            if (!profileResponse._isSucceeded) {
+              this._authService.clearSession();
+
+              return throwError(() =>
+                new Error(profileResponse._error || 'Failed to load profile.')
+              );
+            }
+
+            return [profileResponse];
+          })
+        );
       }),
       finalize(() => this._authService.isLoading.set(false))
     ).subscribe({
       next: () => {
-        this.matSnackBar.open("Logged in successfully", "Close", {duration: 2000, panelClass: ['success-snackbar']});
+        this.matSnackBar.open('Logged in successfully','Close',{duration: 2000,panelClass: ['success-snackbar']});
         this.router.navigate(['/home/chat']);
       },
-      error: (error : HttpErrorResponse | Error) => {
+      error: () => {
         this._authService.clearSession();
-        const msg = error instanceof HttpErrorResponse ? error.error?._error ?? error.error?.title ?? error.error?.message ?? 'Login failed. Please try again.' : error.message;
-        this.matSnackBar.open(msg, 'Close', { duration: 3000, panelClass: ['error-snackbar'] });
       }
     });
   }

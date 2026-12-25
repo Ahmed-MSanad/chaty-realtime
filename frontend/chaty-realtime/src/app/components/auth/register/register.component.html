@@ -30,7 +30,7 @@
                 <img [src]="profilePicture()" alt="Profile preview"
                     class="h-24 w-24 rounded-full object-cover bg-indigo-900 ring-4 ring-indigo-100" />
                 <button type="button" (click)="pic.click()" aria-label="Upload profile image"
-                    class="absolute -bottom-1 -right-1 flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition hover:scale-110 hover:bg-indigo-700">
+                    class="absolute -bottom-1 cursor-pointer -right-1 flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition hover:scale-110 hover:bg-indigo-700">
                     <mat-icon class="!w-5 !h-5 !text-[20px]">add_a_photo</mat-icon>
                 </button>
                 <input #pic hidden type="file" accept="image/*" (change)="onFileSelected($event)"
@@ -75,7 +75,7 @@
                 <mat-icon matPrefix class="mr-2 text-slate-400">lock</mat-icon>
                 <input matInput autocomplete="new-password" [type]="hide() ? 'text' : 'password'"
                     formControlName="password" />
-                <button mat-icon-button matSuffix type="button" aria-label="Toggle password visibility" class="px-2"
+                <button mat-icon-button matSuffix type="button" aria-label="Toggle password visibility" class="px-2 cursor-pointer"
                     (click)="togglePassword()">
                     <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
                 </button>
