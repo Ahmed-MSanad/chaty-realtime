@@ -1,39 +1,44 @@
 # Chaty Realtime
 
-A real-time chat application built with **ASP.NET Core 10 Web API, Angular 22, SignalR, and SQL Server**.
+A full-stack real-time chat application built with **ASP.NET Core 10, Angular 22, SignalR, and SQL Server**.
 
-The application provides real-time direct messaging, user search, typing indicators, message notifications, and a responsive interface with persistent light and dark themes.
+Chaty Realtime enables users to communicate through real-time direct messaging, with features such as online/offline presence, typing indicators, message notifications, user search, and cursor-based message pagination.
 
-The backend follows a clean, layered architecture, while Docker Compose provides a consistent containerized environment.
+The application follows a layered backend architecture and uses Angular for a responsive, modern frontend. Docker Compose and Nginx are used for the local containerized environment, while the application is deployed to MonsterASP.NET.
+
+## Live Demo
+
+**[Chaty Realtime – Live Application](https://chatyrealtime.doasp.net/auth/login)**
+
+> The live application is provided as a portfolio demonstration and may experience downtime or availability limitations depending on the hosting provider.
 
 ## Tech Stack
 
 ### Backend
-- ASP.NET Core 10 Web API
-- C# / .NET 10
-- Entity Framework Core 10
-- ASP.NET Core Identity
-- JWT Authentication
-- SQL Server 2022
-- SignalR
+- **Framework:** ASP.NET Core 10 Web API
+- **Language:** C# / .NET 10
+- **ORM:** Entity Framework Core 10
+- **Authentication:** ASP.NET Core Identity & JWT
+- **Database:** SQL Server 2022
+- **Real-Time Communication:** SignalR
 
 ### Frontend
-- Angular 22
-- TypeScript
-- SCSS
-- Angular Reactive Forms
-- Angular Service Worker
-- Progressive Web App (PWA)
+- **Framework:** Angular 22
+- **Language:** TypeScript
+- **Styling:** SCSS
+- **Forms:** Angular Reactive Forms
+- **PWA:** Angular Service Worker
 
 ### Development & DevOps
-- Docker
-- Docker Compose
+- Docker & Docker Compose
 - Nginx
 - Git & GitHub
 
 ## Architecture
 
-The backend follows a layered architecture:
+The backend follows a layered architecture that separates business logic, application workflows, infrastructure concerns, and API endpoints.
+
+### Project Structure
 
 ```text
 backend/
@@ -46,152 +51,142 @@ frontend/
 └── chaty-realtime/
 ```
 
-### Project Responsibilities
+### Layer Responsibilities
 
-- **Domain:** Core business entities and domain logic.
-- **Application:** Application use cases and business workflows.
-- **Infrastructure:** Database access, Entity Framework Core, Identity, and external integrations.
-- **API:** HTTP endpoints and application entry point.
-- **Frontend:** Angular user interface and client-side application logic.
+| Layer | Responsibility |
+|---|---|
+| Domain | Core business entities and domain logic. |
+| Application | Application use cases, DTOs, interfaces, and business workflows. |
+| Infrastructure | Database access, EF Core configurations, Identity, and external integrations. |
+| API | HTTP endpoints, middleware, dependency injection, and application entry point. |
+| Frontend | Angular components, services, routing, and client-side application logic. |
 
 ## Database Design
 
-The database design includes:
+The application uses SQL Server with Entity Framework Core and ASP.NET Core Identity.
 
-- ASP.NET Core Identity with a customized `AppUser`.
-- Messages entity containing sender, receiver, content, timestamp, and read status.
-- SQL Server database managed through Entity Framework Core.
-- Fluent API entity configurations using `IEntityTypeConfiguration<T>`.
-- Database relationships, constraints, and indexes.
+Key database components include:
+- Customized `AppUser` entity extending `IdentityUser`.
+- `Message` entity containing sender, receiver, content, timestamp, and read status.
+- Entity relationships and constraints configured using Fluent API.
+- Dedicated entity configurations implementing `IEntityTypeConfiguration<T>`.
+- Configuration discovery using `ApplyConfigurationsFromAssembly`.
+- EF Core migrations for database schema management.
 
-The current messaging implementation focuses on direct messaging between users.
+The current messaging implementation focuses on direct one-to-one conversations between users.
 
 ## Features
 
-### Implemented
+### Implemented Features
 
-#### Authentication & User Management
+#### 1. Authentication & User Management
 - User registration using ASP.NET Core Identity.
 - User login using email and password.
 - JWT access token generation and validation.
 - Password validation with minimum length and complexity requirements.
 - Optional profile image upload during registration.
-- Server-side profile image size validation (maximum 5 MB).
+- Server-side profile image validation with a maximum size of 5 MB.
 - Profile image storage under `wwwroot/uploads`.
-- User profile endpoint protected by JWT authentication.
+- JWT-protected user profile endpoint.
 - Automatic JWT attachment to authenticated Angular HTTP requests.
-- Angular authentication and route guards.
-- Profile information retrieval after successful login.
+- Angular authentication service and route guards.
+- Profile retrieval after successful authentication.
 - Session cleanup when profile retrieval fails.
-- Rate limiting for user registration (5 requests per 10 minutes per IP).
-- Rate limiting for user login (5 requests per 5 minutes per IP).
 
-#### Real-Time Messaging
+#### 2. Real-Time Messaging
 - Direct one-to-one messaging between users.
 - Real-time message delivery using SignalR.
 - Real-time typing indicators.
 - Online/offline user presence tracking.
-- Multiple concurrent SignalR connections per user, supporting multiple tabs and browsers.
-- Accurate online/offline status handling when users connect or disconnect from individual sessions.
+- Support for multiple concurrent SignalR connections per user, including multiple tabs and browsers.
+- Accurate presence management when individual connections are established or disconnected.
 - New message notifications with sound.
-- Message history loading.
+- Message history retrieval.
 - Cursor-based pagination for loading older messages.
 - Message read-status handling.
-- Rate limiting for message sending (8 messages per minute per authenticated user).
 
-#### User Experience & Interface
+#### 3. User Experience & Interface
 - User search functionality.
-- Light and dark theme support.
-- Persistent theme preference across page refreshes using local storage.
-- Responsive interface for desktop and mobile devices.
+- Light and dark theme support with a theme toggle.
+- Persistent theme preferences using local storage.
+- Responsive user interface for desktop and mobile devices.
 - Progressive Web App (PWA) support using Angular Service Worker.
-- App installation support on compatible devices.
+- Application installation support on compatible devices.
 
-#### Security & Rate Limiting
-- Rate limiting for registration and login endpoints to reduce automated requests and brute-force attempts.
+#### 4. Security & Rate Limiting
+- JWT-based authentication and protected endpoints.
+- Rate limiting to reduce automated requests and abuse.
 - Registration limited to 5 requests per 10 minutes per IP address.
 - Login limited to 5 requests per 5 minutes per IP address.
 - SignalR message sending limited to 8 messages per minute per authenticated user.
 
-#### Project Setup & Infrastructure
-- Backend solution with a layered project structure.
-- Angular frontend project setup.
-- Dockerfiles for backend and frontend.
-- Docker Compose environment.
-- SQL Server container setup with persistent storage.
-- Persistent Docker volume for uploaded profile images.
-- Nginx configuration for serving Angular and reverse proxying API and SignalR requests.
+#### 5. Error Handling
+- Consistent API error response structure.
+- Appropriate HTTP status codes for failed requests.
+- Centralized HTTP error handling using Angular HTTP Interceptors.
+- Automatic extraction and display of API error messages.
+- Handling of HTTP status codes and validation errors.
+- Separation of HTTP error handling from component-specific business logic.
 
-#### Database
-- ASP.NET Core Identity DbContext.
-- Entity Framework Core migrations.
-- Entity configuration organization using `ApplyConfigurationsFromAssembly`.
+#### 6. Database & Persistence
+- ASP.NET Core Identity integration with Entity Framework Core.
+- Database schema management using EF Core migrations.
+- Organized entity configurations using `ApplyConfigurationsFromAssembly`.
 - Database connectivity health-check endpoint.
 
-#### Docker & Persistence
-- Containerized backend, frontend, and SQL Server.
+#### 7. Docker & Local Infrastructure
+- Containerized backend, frontend, and SQL Server services for local development.
+- Dedicated Dockerfiles for backend and frontend.
+- Multi-service orchestration using Docker Compose.
+- Nginx configuration for serving the Angular application and reverse proxying API and SignalR requests.
 - Persistent SQL Server data using Docker volumes.
-- Persistent uploaded images using Docker volumes.
-- Verified data and image persistence after container recreation.
+- Persistent uploaded profile images using Docker volumes.
+- Verified database and uploaded image persistence after container recreation.
 
-### Planned
+## Planned Features
 - Group chat support.
 - Unit tests.
 - Integration tests.
-- Global exception handling and structured logging.
 - GitHub Actions CI pipeline.
 
 ## Getting Started
 
 ### Prerequisites
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [Node.js](https://nodejs.org/) and npm
+- [Angular CLI 22](https://angular.dev/tools/cli)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [Git](https://git-scm.com/)
 
-- .NET 10 SDK
-- Node.js and npm
-- Angular CLI 22
-- Docker Desktop
-- Git
-
-### Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Ahmed-MSanad/chaty-realtime.git
 cd chaty-realtime
 ```
 
-### Configure Environment Variables
+### 2. Configure Environment Variables
 
 Create a `.env` file in the repository root using `.env.example` as a template.
 
-Configure the required environment variables:
+Configure the required variables:
 
 ```env
 MSSQL_SA_PASSWORD=Your_Strong_Password_Here
 JWT_SECRET=Your_Strong_JWT_Secret_Here
 ```
 
-Never commit `.env` or expose database credentials or JWT signing secrets.
+Never commit `.env` files or expose database credentials and JWT signing secrets in source control.
 
-### Run with Docker Compose
-
-Build and start all services:
+### 3. Run the Local Environment with Docker Compose
 
 ```bash
 docker compose up -d --build
-```
-
-Check running containers:
-
-```bash
 docker compose ps
-```
-
-View application logs:
-
-```bash
 docker compose logs -f
 ```
 
-### Access the Application
+### 4. Access the Local Application
 
 | Service | Address |
 |---|---|
@@ -199,51 +194,29 @@ docker compose logs -f
 | Backend API (through Nginx) | http://localhost:4200/api |
 | SignalR Hub | http://localhost:4200/hub/chat |
 | Backend API (Local Development) | http://localhost:5267 |
-| SQL Server (host) | localhost,1435 |
+| SQL Server (Host) | localhost,1435 |
 
-The frontend communicates with the backend through Nginx. Nginx forwards API and SignalR requests to the API container over the internal Docker network.
+The Angular frontend communicates with the backend through Nginx, which acts as a reverse proxy for API and SignalR requests.
 
-The API connects to SQL Server internally through the Docker Compose service name:
+Within the Docker network, the API connects to SQL Server using:
 
 ```text
 db,1433
 ```
 
-### Run the Backend Locally
+### 5. Run the Backend Locally
 
-When running the API directly from your machine instead of Docker, configure the database connection string to use:
+When running the backend outside Docker, use the host database address:
 
 ```text
 Server=localhost,1435;Database=ChatyDb;...
 ```
 
-Use .NET User Secrets for local development secrets rather than committing credentials to `appsettings.json`.
-
-### Stop the Services
-
-Stop containers without removing them:
-
-```bash
-docker compose stop
-```
-
-Restart existing containers:
-
-```bash
-docker compose start
-```
-
-Remove containers and networks while preserving database and uploaded image data:
-
-```bash
-docker compose down
-```
-
-> **Warning:** Running `docker compose down -v` removes the Docker volumes, including the database and uploaded profile images.
+Use .NET User Secrets for local development secrets rather than storing credentials in `appsettings.json`.
 
 ## Database Migrations
 
-Create a new migration:
+Create a migration:
 
 ```bash
 dotnet ef migrations add MigrationName --project backend/chatyRealtime.Infrastructure --startup-project backend/chatyRealtime.API --output-dir Persistence/Migrations
@@ -255,12 +228,43 @@ Apply migrations:
 dotnet ef database update --project backend/chatyRealtime.Infrastructure --startup-project backend/chatyRealtime.API
 ```
 
-When running EF Core commands from the host machine, configure the connection string to use `localhost,1435` instead of the internal Docker hostname `db,1433`.
+When executing EF Core commands from the host machine, use `localhost,1435` rather than the internal Docker hostname `db,1433`.
+
+## Docker Management
+
+Stop containers:
+
+```bash
+docker compose stop
+```
+
+Start existing containers:
+
+```bash
+docker compose start
+```
+
+Remove containers and networks:
+
+```bash
+docker compose down
+```
+
+This removes containers and networks while preserving persistent database and uploaded image data.
+
+**Warning:** Avoid `docker compose down -v` unless you intentionally want to remove persistent volumes, including SQL Server data and uploaded profile images.
 
 ## Deployment
 
-The application is planned to be deployed on **MonsterASP.NET**, using its ASP.NET Core hosting and SQL Server database services.
+The application has been successfully deployed to **MonsterASP.NET**.
+
+- Production application hosting on MonsterASP.NET.
+- SQL Server database hosted on MonsterASP.NET.
+- Production environment configuration.
+- Live application: [Chaty Realtime](https://chatyrealtime.doasp.net/auth/login).
+
+**Note:** Docker Compose and Nginx are used for the local containerized environment. The production deployment is hosted separately on MonsterASP.NET and does not rely on the local Docker Compose setup.
 
 ## License
 
-Not specified yet.
+No license has been specified yet.

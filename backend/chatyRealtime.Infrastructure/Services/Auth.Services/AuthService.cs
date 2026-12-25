@@ -1,10 +1,12 @@
 using System.Security.Claims;
 using chatyRealtime.Application.Dtos;
+using chatyRealtime.Application.GlobalExceptions;
 using chatyRealtime.Application.Interfaces;
 using chatyRealtime.Application.Interfaces.Upload.Interfaces;
 using chatyRealtime.Infrastructure.Identity;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using ValidationException = chatyRealtime.Application.GlobalExceptions.ValidationException;
 
 namespace chatyRealtime.Infrastructure.Services.Auth.Services;
 
@@ -15,9 +17,12 @@ public class AuthService(UserManager<AppUser> userManager,
 {
     public async Task<Response<string>> RegisterAsync(RegisterRequest registerRequest)
     {
+        if (registerRequest is null)
+            throw new ValidationException(["Invalid registration request."]);
+
         var user = await userManager.FindByEmailAsync(registerRequest.Email);
         if(user is not null)
-            return Response<string>.Failure("User already exit. Try use another Email!");
+            throw new ConflictException("Email is already registered. Please use another email.");
 
         user = new AppUser
         {
@@ -27,8 +32,12 @@ public class AuthService(UserManager<AppUser> userManager,
         };
 
         var result = await userManager.CreateAsync(user, registerRequest.Password);
-        if(!result.Succeeded)
-            return Response<string>.Failure(string.Join(" | ", result.Errors.Select(e => e.Description)));
+        if (!result.Succeeded)
+        {
+            var errors = result.Errors.GroupBy(error => error.Code)
+                .ToDictionary(group => group.Key,group => group.Select(error => error.Description).ToArray());
+            throw new ValidationException(errors);
+        }
 
         if (registerRequest.ProfileImage is null)
             return Response<string>.Success("", "User created successfully!");
@@ -40,46 +49,59 @@ public class AuthService(UserManager<AppUser> userManager,
             var updateResult = await userManager.UpdateAsync(user);
             if (!updateResult.Succeeded)
             {
-                await userManager.DeleteAsync(user);
-                return Response<string>.Failure(string.Join(" | ", updateResult.Errors.Select(e => e.Description)));
+                var errors = result.Errors.GroupBy(error => error.Code)
+                .ToDictionary(group => group.Key,group => group.Select(error => error.Description).ToArray());
+                throw new ValidationException(errors);
             }
+        }
+        catch(ValidationException)
+        {
+            await userManager.DeleteAsync(user);
+            throw;
+        }
+        catch (ArgumentException ex)
+        {
+            await userManager.DeleteAsync(user);
+
+            throw new ValidationException(
+                new Dictionary<string, string[]>
+                {
+                    ["ProfileImage"] = [ex.Message]
+                }
+            );
         }
         catch
         {
             await userManager.DeleteAsync(user);
-            return Response<string>.Failure("Registration failed because the profile image upload failed.");
+            throw;
         }
 
-        return Response<string>.Success("", "User Created Successfully 😃🌟!");
+        return Response<string>.Success("", "User Created Successfully.");
     }
 
     public async Task<Response<string>> LoginAsync(LoginRequest loginRequest)
     {
         if(loginRequest is null)
-            return Response<string>.Failure("Invalid login request!");
+            throw new ValidationException(["Invalid login request."]);
         
-        var user = await userManager.FindByEmailAsync(loginRequest!.Email);
-        if(user is null)
-            return Response<string>.Failure("User isn't exist! Please register first!");
-        
-        var isPasswordTrue = await userManager.CheckPasswordAsync(user, loginRequest.Password);
-        if(!isPasswordTrue)
-            return Response<string>.Failure("Login Failed! Email or Password is wrong. Please Try again!");
+        var user = await userManager.FindByEmailAsync(loginRequest.Email);
+        if(user is null || !await userManager.CheckPasswordAsync(user, loginRequest.Password))
+            throw new UnauthorizedException("Invalid email or password.");
         
         string token = jwtTokenService.GenerateJwtToken(user.Id, user.Email!, user.FullName!);
 
-        return Response<string>.Success(token, "Logged in Successfully 🌟😃");
+        return Response<string>.Success(token, "Logged in Successfully.");
     }
 
     public async Task<Response<UserProfile>> GetProfileAsync()
     {
         var currentlyLoggedInUserId = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(currentlyLoggedInUserId))
-            return Response<UserProfile>.Failure("User ID not found!");
+            throw new UnauthorizedException("User authentication is required.");
         
         var currentlyLoggedInUser = await userManager.FindByIdAsync(currentlyLoggedInUserId);
         if (currentlyLoggedInUser is null)
-            return Response<UserProfile>.Failure("User not found!");
+            throw new NotFoundException("User profile was not found.");
         
         UserProfile userProfile = new UserProfile
         {

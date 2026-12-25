@@ -1,18 +1,19 @@
 import { HubConnection, HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
-import { inject, Service, signal, WritableSignal } from '@angular/core';
+import { computed, inject, Service, signal, WritableSignal } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { IUser } from '../interfaces/iuser.interface';
 import { AuthService } from './auth.service';
 import { IMessage } from '../interfaces/imessage.interface';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { IMessagePage } from '../interfaces/imessage-page';
+import { IApiResponse } from '../interfaces/iapi-response.interface';
 
 @Service()
 export class ChatService {
     private hubConnection?: HubConnection;
     private readonly hubUrl: string = `${environment.hubUrl}/hub/chat`;
     usersList: WritableSignal<IUser[]> = signal([]);
-    currentOpenedChatUser: WritableSignal<IUser> = signal({} as IUser);
+    currentOpenedChatUserId: WritableSignal<string> = signal("");
     currentOpenedChatMessages: WritableSignal<IMessage[]> = signal([]);
     isLoadingChatMessages : WritableSignal<boolean> = signal(true);
     isThereMoreMessages: WritableSignal<boolean> = signal(true);
@@ -23,6 +24,11 @@ export class ChatService {
     
     private readonly _authService = inject(AuthService);
     private readonly _snackBar = inject(MatSnackBar);
+
+    currentOpenedChatUser = computed(() => {
+        const userId = this.currentOpenedChatUserId();
+        return this.usersList().find(user => user.id === userId) ?? null;
+    });
 
     constructor() {
         document.documentElement.classList.toggle('dark', !this.isDayMode());
@@ -73,7 +79,7 @@ export class ChatService {
             let audio = new Audio("notification.wav");
             audio.play();
             document.title = "(1) new message";
-            if(newMessage.senderId == this.currentOpenedChatUser().id){
+            if(newMessage.senderId == this.currentOpenedChatUserId()){
                 this.currentOpenedChatMessages.update((messages) => [...messages, newMessage]);
             }
             else{
@@ -87,7 +93,7 @@ export class ChatService {
             this.cursorId = newMessages.nextCursorId;
             this.cursorCreatedAt = newMessages.nextCursorCreatedAt;
             this.isLoadingChatMessages.set(false);
-            this.usersList.update(users => users.map(u => {u.unreadCount = u.id == this.currentOpenedChatUser().id? 0 : u.unreadCount; return u;}));
+            this.usersList.update(users => users.map(u => {u.unreadCount = u.id == this.currentOpenedChatUserId()? 0 : u.unreadCount; return u;}));
             if(!newMessages.hasMore){
                 this.isThereMoreMessages.set(false);
                 if(this.currentOpenedChatMessages().length == 0){
@@ -111,30 +117,45 @@ export class ChatService {
     }
 
     onUserType(){
-        this.hubConnection?.invoke("OnUserType", this.currentOpenedChatUser().id).catch((error) => console.log(error));
+        this.hubConnection?.invoke("OnUserType", this.currentOpenedChatUserId()).catch((error) => console.log(error))
+        .then((response: IApiResponse<boolean>) => {
+            if (!response._isSucceeded) {
+                this._snackBar.open(response._message ?? "Request failed", "Close", { duration: 3000, panelClass: ['error-snackbar'] });
+                return;
+            }
+        })
+        .catch((error) =>{
+            console.log(error);
+            this._snackBar.open("Connection error. Please try again.", "close", { duration: 3000, panelClass: ['error-snackbar'] })
+        });;
     }
 
     sendMessage(message: string){
-        this.hubConnection?.invoke("SendMessage", {receiverId: this.currentOpenedChatUser()?.id!, content: message})
-        .then(() => {
-            this.currentOpenedChatMessages.update(messages => [
-                ...messages,
-                {
-                    id: 0,
-                    content: message,
-                    createdAt: new Date().toString(),
-                    isRead: false,
-                    senderId: this._authService.currentUserDetails?.id!,
-                    receiverId: this.currentOpenedChatUser()?.id!
-                }
-            ]);
+        this.hubConnection?.invoke("SendMessage", {receiverId: this.currentOpenedChatUserId(), content: message})
+        .then((response: IApiResponse<IMessage>) => {
+            if (!response._isSucceeded) {
+                this._snackBar.open(response._message ?? "Request failed", "Close", { duration: 3000, panelClass: ['error-snackbar'] });
+                return;
+            }
+            this.currentOpenedChatMessages.update(messages => [...messages, response._data]);
         })
-        .catch((error: Error) =>{
-            this._snackBar.open(error.message, "close", { duration: 3000, panelClass: ['error-snackbar'] })
+        .catch((error) =>{
+            console.log(error);
+            this._snackBar.open("Connection error. Please try again.", "close", { duration: 3000, panelClass: ['error-snackbar'] })
         });
     }
 
     loadCurrentOpenedChatMessages(){
-        this.hubConnection?.invoke("LoadCurrentOpenedChatMessages", this.currentOpenedChatUser().id, this.cursorId, this.cursorCreatedAt);
+        this.hubConnection?.invoke("LoadCurrentOpenedChatMessages", this.currentOpenedChatUserId(), this.cursorId, this.cursorCreatedAt)
+        .then((response: IApiResponse<boolean>) => {
+            if (!response._isSucceeded) {
+                this._snackBar.open(response._message ?? "Request failed", "Close", { duration: 3000, panelClass: ['error-snackbar'] });
+                return;
+            }
+        })
+        .catch((error) =>{
+            console.log(error);
+            this._snackBar.open("Connection error. Please try again.", "close", { duration: 3000, panelClass: ['error-snackbar'] })
+        });;
     }
 }
