@@ -45,7 +45,7 @@ public class AuthService(UserManager<AppUser> userManager,
         try
         {
             string pictureName = await fileUploadService.UploadAsync(registerRequest.ProfileImage);
-            user.ProfileImage = $"{httpContextAccessor.HttpContext!.Request.Scheme}://{httpContextAccessor.HttpContext.Request.Host}/uploads/{pictureName}";
+            user.ProfileImage = $"/uploads/{pictureName}";
             var updateResult = await userManager.UpdateAsync(user);
             if (!updateResult.Succeeded)
             {
