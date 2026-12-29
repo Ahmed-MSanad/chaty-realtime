@@ -5,8 +5,8 @@ services:
       context: .
       dockerfile: backend/chatyRealtime.API/Dockerfile
     
-    # ports:
-    # - "8080:8080"
+    ports:
+    - "8080:8080"
 
     container_name: chaty-api
 
