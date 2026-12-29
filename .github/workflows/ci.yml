@@ -1,0 +1,57 @@
+name: Chaty Realtime CI
+
+on:
+    push:
+        branches:
+            - main
+            - "feature/**"
+    pull_request:
+        branches: ["main"]
+
+permissions:
+    contents: read
+
+jobs:
+    backend-build:
+        name: Backend Build
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v4
+            
+            - name: Setup .NET
+              uses: actions/setup-dotnet@v4
+              with:
+                dotnet-version: 10.0.405
+            
+            - name: Restore Dependencies
+              run: dotnet restore backend/chatyRealtime.slnx
+            
+            - name: Build Backend
+              run: dotnet build backend/chatyRealtime.slnx --no-restore --configuration Release
+    
+    frontend-build:
+        name: Frontend Build
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: frontend/chaty-realtime
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v4
+            
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                node-version: 26
+                cache: npm
+                cache-dependency-path: frontend/chaty-realtime/package-lock.json
+            
+            - name: Setup npm
+              run: npm install --global npm@12.2.3
+
+            - name: Install Dependencies
+              run: npm ci
+
+            - name: Build Frontend
+              run: npm run build
