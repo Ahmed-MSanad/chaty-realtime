@@ -143,12 +143,6 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
 app.UseMiddleware<GlobalErrorHandlingMiddleware>();
 
 app.UseHttpsRedirection();
@@ -158,6 +152,7 @@ app.UseRouting();
 if (app.Environment.IsDevelopment())
 {
     app.UseCors();
+    app.MapOpenApi();
 }
 
 app.UseRateLimiter();
